@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ "Create an account" if active_tab == "signup" else "Staff sign in" }} · StaffAccess{% endblock %}
+{% block content %}
+<main class="login-page">
+  <section class="login-panel">
+    <a class="brand brand-link" href="{{ url_for('login') }}" aria-label="StaffAccess home">
+      <div class="brand-mark">SA</div>
+      <div><strong>StaffAccess</strong><span>Attendance Portal</span></div>
+    </a>
+
+    <div class="login-copy">
+      <p class="eyebrow">{{ "YOUR WORKDAY, IN ONE PLACE" if active_tab == "signup" else "WELCOME BACK" }}</p>
+      <h1>{{ "Join your team." if active_tab == "signup" else "A better way to start your day." }}</h1>
+      <p>{{ "Request an account to track attendance and stay connected with your team." if active_tab == "signup" else "Sign in to manage attendance and see your workday at a glance." }}</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert {{ category }}" role="status">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <nav class="auth-tabs" aria-label="Account options">
+      <a class="auth-tab {{ 'selected' if active_tab != 'signup' else '' }}" href="{{ url_for('login') }}" {% if active_tab != 'signup' %}aria-current="page"{% endif %}>Sign in</a>
+      <a class="auth-tab {{ 'selected' if active_tab == 'signup' else '' }}" href="{{ url_for('signup') }}" {% if active_tab == 'signup' %}aria-current="page"{% endif %}>New here? Sign up</a>
+    </nav>
+
+    {% if active_tab == "signup" %}
+    <form method="post" action="{{ url_for('signup') }}" class="login-form" id="signup-form">
+      <label for="name">Full name</label>
+      <input id="name" name="name" maxlength="100" placeholder="How should we address you?" autocomplete="name" required>
+      <label for="signup_employee_id">Employee ID</label>
+      <input id="signup_employee_id" name="employee_id" maxlength="30" placeholder="Your company-issued ID" autocomplete="username" required>
+      <label for="department">Department</label>
+      <input id="department" name="department" maxlength="100" placeholder="e.g. Operations" autocomplete="organization-title" required>
+      <label for="signup_password">Password</label>
+      <div class="password-field">
+        <input id="signup_password" name="password" type="password" minlength="8" maxlength="128" placeholder="At least 8 characters" autocomplete="new-password" required>
+        <button class="password-toggle" type="button" aria-label="Show password" data-password-toggle="signup_password">Show</button>
+      </div>
+      <label for="password_confirmation">Confirm password</label>
+      <div class="password-field">
+        <input id="password_confirmation" name="password_confirmation" type="password" minlength="8" maxlength="128" placeholder="Enter your password again" autocomplete="new-password" required>
+        <button class="password-toggle" type="button" aria-label="Show confirmation password" data-password-toggle="password_confirmation">Show</button>
+      </div>
+      <p class="form-hint">Your account will be ready after an administrator approves your request.</p>
+      <button class="primary-button" type="submit">Request an account <span>&rarr;</span></button>
+    </form>
+    {% else %}
+    <form method="post" action="{{ url_for('login') }}" class="login-form">
+      <label for="employee_id">Employee ID</label>
+      <input id="employee_id" name="employee_id" maxlength="30" placeholder="Enter your employee ID" autocomplete="username" required>
+      <label for="password">Password</label>
+      <div class="password-field">
+        <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+        <button class="password-toggle" type="button" aria-label="Show password" data-password-toggle="password">Show</button>
+      </div>
+      <button class="primary-button" type="submit">Sign in <span>&rarr;</span></button>
+    </form>
+    {% endif %}
+    <p class="login-footnote"><span class="shield-icon">&#9670;</span> Your attendance data is private to your account.</p>
+  </section>
+
+  <aside class="login-art" aria-label="Live time">
+    <div class="art-glow"></div>
+    <div class="art-orbit orbit-one"></div>
+    <div class="art-orbit orbit-two"></div>
+    <div class="art-content">
+      <div class="art-kicker"><span class="live-dot"></span> YOUR TEAM, IN SYNC</div>
+      <div class="art-message">Make every<br><em>moment</em> count.</div>
+      <p class="art-description">A thoughtful little space for your workday to begin, flow, and finish.</p>
+      <div class="art-card">
+        <div class="art-card-top"><span>LOCAL TIME</span><span class="live-label">LIVE</span></div>
+        <strong id="clock">--:--:--</strong>
+        <small id="date">Loading date...</small>
+      </div>
+      <div class="art-signature">STAFFACCESS <span>·</span> ATTENDANCE, SIMPLIFIED</div>
+    </div>
+  </aside>
+</main>
+{% endblock %}

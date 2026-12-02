@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard{% endblock %}
+{% block content %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand sidebar-brand">
+      <div class="brand-mark">SA</div>
+      <div><strong>StaffAccess</strong><span>Employee</span></div>
+    </div>
+    <nav>
+      <a class="nav-item active" href="{{ url_for('dashboard') }}"><span>&#9638;</span> Dashboard</a>
+      {% if staff.role == "admin" %}
+      <a class="nav-item" href="{{ url_for('admin') }}"><span>&#9881;</span> Administration</a>
+      {% endif %}
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div><p class="eyebrow">EMPLOYEE DASHBOARD</p><h1>Good day, {{ staff.name.split()[0] }}</h1></div>
+      <form action="{{ url_for('logout') }}" method="post">
+        <button class="logout-button" type="submit">Sign out</button>
+      </form>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}<div class="alert {{ category }}">{{ message }}</div>{% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <section class="status-grid">
+      <article class="status-card">
+        <p>Current status</p>
+        <div class="status-value">
+          {% if open_record %}<span class="live-dot"></span><strong>Checked in</strong>{% else %}<span class="idle-dot"></span><strong>Checked out</strong>{% endif %}
+        </div>
+        <small>{% if open_record %}Since {{ open_record.login_at.strftime('%I:%M %p') }}{% else %}No active session{% endif %}</small>
+      </article>
+      <article class="status-card">
+        <p>Employee ID</p><strong class="large-value">{{ staff.employee_id }}</strong><small>{{ staff.department }}</small>
+      </article>
+      <article class="status-card">
+        <p>Total sessions</p><strong class="large-value">{{ records|length }}</strong><small>Recent attendance records</small>
+      </article>
+    </section>
+
+    {% if open_record %}
+    <section class="action-card">
+      <div><p class="eyebrow">ACTIVE SESSION</p><h2>You are currently clocked in</h2><p>Started at {{ open_record.login_at.strftime('%A, %d %B at %I:%M %p') }}.</p></div>
+      <form action="{{ url_for('logout') }}" method="post"><button class="danger-button" type="submit">Clock Out</button></form>
+    </section>
+    {% endif %}
+
+    <section class="table-section">
+      <div class="section-heading"><div><p class="eyebrow">MY HISTORY</p><h2>Recent attendance</h2></div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Sign in</th><th>Sign out</th><th>Duration</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for record in records %}
+            <tr>
+              <td>{{ record.login_at.strftime('%d %b %Y') }}</td>
+              <td>{{ record.login_at.strftime('%I:%M %p') }}</td>
+              <td>{{ record.logout_at.strftime('%I:%M %p') if record.logout_at else '--' }}</td>
+              <td>{{ record.duration }}</td>
+              <td>{% if record.logout_at %}<span class="badge complete">Completed</span>{% else %}<span class="badge active">Active</span>{% endif %}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" class="empty">No attendance records yet.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+{% endblock %}
