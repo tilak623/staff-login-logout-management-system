@@ -60,16 +60,21 @@ def create_app(test_config=None):
     with app.app_context():
         db.create_all()
         admin_password = app.config["ADMIN_PASSWORD"]
-        if admin_password and not Staff.query.filter_by(employee_id="ADMIN001").first():
-            admin = Staff(
-                name="System Administrator",
-                employee_id="ADMIN001",
-                department="Administration",
-                role="admin",
-            )
-            admin.set_password(admin_password)
-            db.session.add(admin)
-            db.session.commit()
+        if admin_password:
+            admin = Staff.query.filter_by(employee_id="ADMIN001").first()
+            if not admin:
+                admin = Staff(
+                    name="System Administrator",
+                    employee_id="ADMIN001",
+                    department="Administration",
+                    role="admin",
+                )
+                admin.set_password(admin_password)
+                db.session.add(admin)
+                db.session.commit()
+            elif admin.role == "admin" and not admin.check_password(admin_password):
+                admin.set_password(admin_password)
+                db.session.commit()
 
     def login_required(view):
         @wraps(view)

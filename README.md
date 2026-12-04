@@ -56,6 +56,6 @@ python -m unittest discover -s tests -v
 
 `render.yaml` defines a Flask web service, PostgreSQL database, health check, generated secret key, and generated initial admin password. Import the repository into Render as a Blueprint and apply the configuration. The app auto-deploys on pushes to the connected repository.
 
-After the first deploy, use `ADMIN001` and the generated `ADMIN_PASSWORD` environment value from the Render service settings to sign in, then approve new accounts in **Administration**. Replace the generated admin password with a private value after securely recording it. Free service/database availability and retention depend on Render's current plan limits.
+After deployment, use `ADMIN001` and the `ADMIN_PASSWORD` environment value from the Render service settings to sign in, then approve new accounts in **Administration**. The configured value is synchronized to the administrator account when the app starts, so changing `ADMIN_PASSWORD` rotates the password at the next start. Keep the value private. Free service/database availability and retention depend on Render's current plan limits.
 
 Do not commit `.env` or paste secret values into GitHub issues, workflow files, or this README.

@@ -1,3 +1,5 @@
+from pathlib import Path
+import tempfile
 import unittest
 
 from app import Attendance, Staff, create_app, db
@@ -46,6 +48,43 @@ class StaffAttendanceTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         with self.client.session_transaction() as session:
             self.assertNotIn("staff_id", session)
+
+    def test_existing_admin_password_is_synchronized_from_configuration(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database_path = Path(directory) / "staff.db"
+            database_uri = "sqlite:///" + database_path.as_posix()
+            config = {
+                "TESTING": True,
+                "SQLALCHEMY_DATABASE_URI": database_uri,
+                "SECRET_KEY": "test-secret",
+                "ADMIN_PASSWORD": "original-password",
+            }
+            original_app = create_app(config)
+            with original_app.app_context():
+                admin = Staff.query.filter_by(employee_id="ADMIN001").one()
+                admin.set_password("stale-password")
+                db.session.commit()
+
+            updated_config = {**config, "ADMIN_PASSWORD": "current-password"}
+            updated_app = create_app(updated_config)
+            with updated_app.app_context():
+                admin = Staff.query.filter_by(employee_id="ADMIN001").one()
+                self.assertTrue(admin.check_password("current-password"))
+                self.assertFalse(admin.check_password("stale-password"))
+
+            with updated_app.test_client() as client:
+                response = client.post("/", data={
+                    "employee_id": "ADMIN001",
+                    "password": "current-password",
+                })
+                self.assertEqual(response.status_code, 302)
+
+            with updated_app.app_context():
+                db.session.remove()
+                db.engine.dispose()
+            with original_app.app_context():
+                db.session.remove()
+                db.engine.dispose()
 
     def test_admin_can_add_staff(self):
         self.client.post("/", data={
